@@ -1,0 +1,109 @@
+# HW290 Arduino Library
+
+Production-focused Arduino library for modern HW290 or GY-87 boards, including clone hardware variants that are not fully compatible with legacy compass libraries.
+
+## Author
+
+Supratik Das
+
+## Why this library exists
+
+Many boards sold as HW290, GY-87, or "HMC5883L" modules are not electrically identical to old reference designs used by common Arduino examples.
+
+The biggest issue is the magnetometer variant:
+
+| Chip name | Manufacturer | Common I2C address |
+| --- | --- | --- |
+| HMC5883L | Honeywell | 0x1E |
+| QMC5883L | QST | 0x0D |
+| QMC5883P / HP5883 | Clone variant (non-Honeywell) | 0x2C |
+
+The original Honeywell HMC5883L has been discontinued for years. Newer low-cost boards often include replacement chips with different register maps. As a result, many existing examples fail even though wiring and power are correct.
+
+This library is designed specifically to solve that real-world compatibility problem.
+
+## Board facts validated on this HW290 variant
+
+- MPU6050 detected at 0x68
+- BMP180 detected at 0x77
+- HP5883 detected at 0x2C (available after enabling MPU6050 bypass)
+
+These findings indicate a newer HW290 or GY-87 variant using HP5883 instead of the classic Honeywell part.
+
+## Project goals
+
+- Provide one clean API for accel, gyro, magnetometer, pressure, altitude, and temperature
+- Hide low-level startup sequence from users
+- Handle clone compass variants safely
+- Keep architecture scalable for calibration, AHRS, and BLE streaming
+
+## Current features
+
+- Core reusable I2C abstraction
+- MPU6050 driver (accel plus gyro)
+- BMP180 driver (temperature plus pressure plus altitude)
+- HP5883 driver for initialization and raw XYZ read on the validated 0x2C variant
+- Unified HW290 facade with begin, read, roll, pitch, yaw, and JSON export
+
+## Startup behavior
+
+HW290 begin performs:
+
+1. Wake MPU6050
+2. Disable MPU6050 I2C master mode
+3. Enable bypass so external sensors are visible
+4. Initialize HP5883 at 0x2C
+5. Initialize BMP180 at 0x77
+
+This is why users can call only begin and read without manual register setup.
+
+## Quick start
+
+```cpp
+#include <HW290.h>
+
+HW290 sensor;
+
+void setup() {
+    Serial.begin(115200);
+    while (!Serial) {
+    }
+
+    if (!sensor.begin()) {
+        Serial.println("HW290 init failed");
+        while (true) {
+            delay(1000);
+        }
+    }
+}
+
+void loop() {
+    if (sensor.read()) {
+        Serial.println(sensor.toJSON());
+    }
+    delay(250);
+}
+```
+
+## If magnetometer data is zero
+
+- Confirm bypass is enabled through MPU6050 setup path
+- Confirm compass address is 0x2C on your board
+- Confirm chip ID at 0x00 is 0x80
+- Try the provided examples in the examples folder before custom code
+- Capture and compare a register dump when values stay flat
+
+Clone boards vary. If your HP5883 register behavior differs, open an issue with your full register dump and board photos so support can be added safely.
+
+## Folder layout
+
+- src: library code
+- examples: example sketches
+- docs: reverse-engineering notes and validation logs
+
+## Roadmap
+
+1. Add an I2C scanner and sensor self-test example to quickly verify board wiring and detected addresses.
+2. Add simple offset calibration helpers for gyro and magnetometer with clear serial output workflow.
+3. Add a stable heading example with tilt compensation and smoothing.
+4. Expand board support beyond ESP32: Arduino Uno, Arduino Nano, Arduino Mega 2560, ESP8266, and Raspberry Pi Pico (RP2040).

@@ -1,4 +1,4 @@
-# HW290 Arduino Library
+# HW290-MPU6050-10DOF Arduino Library
 
 Production-focused Arduino library for modern HW290 or GY-87 boards, including clone hardware variants that are not fully compatible with legacy compass libraries.
 
@@ -59,6 +59,17 @@ This is why users can call only begin and read without manual register setup.
 
 ## Quick start
 
+Use one of these begin forms:
+
+- sensor.begin()
+    Uses the default I2C pins for the default bus object Wire.
+- sensor.begin(sdaPin, sclPin)
+    Uses custom SDA and SCL pins on Wire.
+- sensor.begin(wire)
+    Uses default pins for the provided TwoWire bus object.
+- sensor.begin(sdaPin, sclPin, wire)
+    Uses custom SDA and SCL pins on the provided TwoWire bus object.
+
 ```cpp
 #include <HW290.h>
 
@@ -69,7 +80,15 @@ void setup() {
     while (!Serial) {
     }
 
-    if (!sensor.begin()) {
+    bool ok = sensor.begin();  // Uses board default I2C pins.
+    // Optional custom pin usage (ESP32):
+    // ok = sensor.begin(21, 22);
+    // Optional explicit bus usage:
+    // ok = sensor.begin(Wire);
+    // Optional explicit bus + custom pins:
+    // ok = sensor.begin(21, 22, Wire);
+
+    if (!ok) {
         Serial.println("HW290 init failed");
         while (true) {
             delay(1000);
@@ -84,6 +103,25 @@ void loop() {
     delay(250);
 }
 ```
+
+## Default I2C pins by board (reference)
+
+If you call only sensor.begin(), Arduino uses the board core defaults for Wire.
+
+| Board family | Default SDA | Default SCL |
+| --- | --- | --- |
+| ESP32 (common Arduino core defaults) | GPIO21 | GPIO22 |
+| ESP8266 (NodeMCU style defaults) | GPIO4 (D2) | GPIO5 (D1) |
+| Arduino Uno and Nano (ATmega328P) | A4 | A5 |
+| Arduino Mega 2560 | 20 | 21 |
+| Raspberry Pi Pico (common Arduino core defaults) | GP4 | GP5 |
+
+Board variants and core packages can change these defaults. Use sensor.begin(sdaPin, sclPin) when you want fixed, explicit pins.
+
+## Example for custom pins
+
+- examples/00_CustomI2C/00_CustomI2C.ino shows how to start the sensor with custom SDA/SCL pins.
+- The same example also shows optional usage with an explicit TwoWire bus object.
 
 ## If magnetometer data is zero
 

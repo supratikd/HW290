@@ -12,7 +12,10 @@ class HW290 {
 public:
     HW290();
 
+    // Uses board-core default I2C pins on the selected bus.
     bool begin(TwoWire& wire = Wire);
+    // Uses explicit SDA/SCL pins on the selected bus.
+    bool begin(int8_t sdaPin, int8_t sclPin, TwoWire& wire = Wire);
     bool read();
 
     float accelX() const;
@@ -44,6 +47,8 @@ public:
     String toJSON() const;
 
 private:
+    bool initSensors(TwoWire& wire);
+
     MPU6050 imu;
     HP5883 compass;
     BMP180 bmp;

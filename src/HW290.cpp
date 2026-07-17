@@ -7,6 +7,23 @@ HW290::HW290() : _imuOk(false), _compassOk(false), _bmpOk(false) {}
 bool HW290::begin(TwoWire& wire) {
     wire.begin();
 
+    return initSensors(wire);
+}
+
+bool HW290::begin(int8_t sdaPin, int8_t sclPin, TwoWire& wire) {
+#if defined(ESP32) || defined(ARDUINO_ARCH_ESP32) || defined(ESP8266) || defined(ARDUINO_ARCH_ESP8266)
+    wire.begin(sdaPin, sclPin);
+#else
+    (void)sdaPin;
+    (void)sclPin;
+    wire.begin();
+#endif
+
+    return initSensors(wire);
+}
+
+bool HW290::initSensors(TwoWire& wire) {
+
     _imuOk = imu.begin(wire);
     if (_imuOk) {
         imu.enableBypass(true);

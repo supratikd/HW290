@@ -20,7 +20,10 @@ public:
     float magZ() const;
 
 private:
+    bool configureContinuousMode();
+
     bool _detected;
+    uint8_t _readFailCount;
     float _mx;
     float _my;
     float _mz;

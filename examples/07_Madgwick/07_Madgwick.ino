@@ -24,7 +24,8 @@ void setup() {
         }
     }
 
-    filter.begin(100.0f);
+    // Loop runs close to 20 Hz because of delay(50).
+    filter.begin(20.0f);
 }
 
 void loop() {

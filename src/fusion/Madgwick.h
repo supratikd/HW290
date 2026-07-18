@@ -16,6 +16,18 @@ public:
     float yaw() const;
 
 private:
+    static float invSqrt(float x);
+    void updateAngles();
+
+    float _beta;
+    float _invSamplePeriod;
+    uint32_t _lastUpdateMicros;
+
+    float _q0;
+    float _q1;
+    float _q2;
+    float _q3;
+
     float _roll;
     float _pitch;
     float _yaw;

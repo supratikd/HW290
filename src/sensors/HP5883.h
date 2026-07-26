@@ -12,6 +12,7 @@ public:
 
     bool begin(TwoWire& wire);
     bool read();
+    bool readLegacy();
 
     bool detected() const;
 
@@ -20,10 +21,14 @@ public:
     float magZ() const;
 
 private:
-    bool configureContinuousMode();
+    bool configureContinuousModeLegacy();
+    bool configureContinuousModeClean();
+    bool readLegacyFrame();
+    bool readCleanFrame();
 
     bool _detected;
     uint8_t _readFailCount;
+
     float _mx;
     float _my;
     float _mz;

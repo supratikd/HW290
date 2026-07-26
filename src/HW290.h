@@ -17,6 +17,7 @@ public:
     // Uses explicit SDA/SCL pins on the selected bus.
     bool begin(int8_t sdaPin, int8_t sclPin, TwoWire& wire = Wire);
     bool read();
+    bool readLegacy();
 
     float accelX() const;
     float accelY() const;

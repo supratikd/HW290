@@ -57,6 +57,28 @@ bool HW290::read() {
     return ok;
 }
 
+bool HW290::readLegacy() {
+    bool ok = true;
+
+    if (_imuOk) {
+        ok = imu.read() && ok;
+    } else {
+        ok = false;
+    }
+
+    if (_bmpOk) {
+        ok = bmp.read() && ok;
+    } else {
+        ok = false;
+    }
+
+    if (_compassOk) {
+        compass.readLegacy();
+    }
+
+    return ok;
+}
+
 float HW290::accelX() const { return imu.accelX(); }
 float HW290::accelY() const { return imu.accelY(); }
 float HW290::accelZ() const { return imu.accelZ(); }

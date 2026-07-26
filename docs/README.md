@@ -35,3 +35,15 @@ Board variants and core packages can change these defaults. Use sensor.begin(sda
 
 - examples/00_CustomI2C/00_CustomI2C.ino demonstrates custom SDA/SCL pin setup.
 - It also includes optional initialization with an explicit TwoWire object.
+- examples/09_DigitalCompass/09_DigitalCompass.ino demonstrates calibrated compass heading output.
+
+## Compass read API
+
+The library exposes two explicit compass read paths:
+
+- `read()` uses the clean HP5883 flow.
+- `readLegacy()` uses the legacy burst flow.
+
+Both calls update the same `magX()/magY()/magZ()` values.
+
+Reference sketch: `examples/02_ReadCompass/02_ReadCompass.ino`.

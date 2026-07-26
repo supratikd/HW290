@@ -122,6 +122,28 @@ Board variants and core packages can change these defaults. Use sensor.begin(sda
 
 - examples/00_CustomI2C/00_CustomI2C.ino shows how to start the sensor with custom SDA/SCL pins.
 - The same example also shows optional usage with an explicit TwoWire bus object.
+- examples/09_DigitalCompass/09_DigitalCompass.ino shows calibrated heading output with optional legacy-read fallback.
+
+## Compass read behavior
+
+Compass access is intentionally simple:
+
+- `sensor.read()`
+    Uses the clean HP5883 flow and updates `magX()`, `magY()`, `magZ()`.
+- `sensor.readLegacy()`
+    Uses the legacy burst flow and updates `magX()`, `magY()`, `magZ()`.
+
+### Minimal usage
+
+```cpp
+sensor.read();
+Serial.print(sensor.magX()); // clean path value
+
+sensor.readLegacy();
+Serial.print(sensor.magX()); // legacy path value
+```
+
+See `examples/02_ReadCompass/02_ReadCompass.ino` for a clean vs legacy output demo.
 
 ## If magnetometer data is zero
 
